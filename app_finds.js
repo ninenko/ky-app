@@ -85,3 +85,21 @@ function findsHomeBind(){
     const [g,l]=b.dataset.fl.split(':').map(Number), gs=findsGroups();
     if(gs[g]&&gs[g].ls[l])findsLesson(gs[g].ls[l]);});
 }
+/* Сброс прогресса отдельных слов по данным: wordbank/finds_reset = {id, ranks:[r,…]}.
+   Нужен, потому что синхронизация local-first: слияние только ДОБАВЛЯЕТ, удаление в RTDB не стирает локальную
+   копию, а syncPush вернёт запись обратно. Применяется один раз на устройство (маркер kv 'finds_reset' = id).
+   Вызывается из app_boot после loadContent, до итогового syncPush. 2026-11-28. */
+function findsIdbDel(k){return new Promise(res=>{
+  try{const t=idb.transaction('srs','readwrite').objectStore('srs').delete(k);
+    t.onsuccess=()=>res(); t.onerror=()=>res();}catch(e){res();}});}
+async function findsApplyReset(){
+  const R=S.wordbank&&S.wordbank.finds_reset; if(!R||!R.id||!R.ranks||S.demo)return;
+  if(await kvGet('finds_reset')===R.id)return;
+  let n=0;
+  for(const r of Object.values(R.ranks)){
+    const k=String(r); if(S.srs[k]){delete S.srs[k]; n++;}
+    await findsIdbDel(k);
+  }
+  await kvSet('finds_reset',R.id);
+  if(n)render(home);
+}
