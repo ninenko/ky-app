@@ -346,6 +346,7 @@ function runSession(tasks,onDone){
         ${w.stem?`<div class="stem">основа: <b>${esc(w.stem)}</b> — к ней клеятся окончания</div>`:''}
         <div class="tr">${esc(w.translation)}</div>
         ${w.translation2?`<div class="also">также: ${esc(w.translation2)}</div>`:''}
+        ${exampleHTML(t.r)}
         ${typeof findNote==='function'?findNote(t.r):''}
         ${findTopic(t.r)?`<div><span class="topic-pill">${esc(findTopic(t.r))}</span></div>`:''}</div>
         <button class="btn" id="ok">Понятно</button>`;
@@ -397,10 +398,10 @@ function runSession(tasks,onDone){
       const check=()=>{
         if(!inp.value.trim())return;
         const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim().replace(/\s+/g,' ');
-        const ok=norm(inp.value)===norm(w.word);
+        const exact=norm(inp.value)===norm(w.word), syn=exact?null:synonymOf(w,inp.value), ok=exact||!!syn;
         playAudio(w.freq_rank);
         $('#check').disabled=true; inp.disabled=true;
-        finishTask(ok, ok?null:`Правильно: <b>${kyW(w)}</b>`);};
+        finishTask(ok, syn?`Это был синоним: <b>${kyW(syn)}</b>. Здесь учим слово <b>${kyW(w)}</b>.`:exact?null:`Правильно: <b>${kyW(w)}</b>`);};
       $('#check').onclick=check;
       inp.onkeydown=e=>{if(e.key==='Enter'&&!$('#check').disabled)check();};
       return;
@@ -409,4 +410,9 @@ function runSession(tasks,onDone){
   next();
 }
 function findTopic(r){return S.topicByRank[r]||'';}
+/* v1.4.18: пример на карточке «Новое слово». Данные: wordbank/examples/items = {r<ранг>:{k,u,s}} (k — кыргызский,
+   u — перевод, s — источник: p<id> = фраза учебника, cv = Common Voice CC0). Нет примера — карточка как раньше. */
+function exampleHTML(r){
+  const x=S.wordbank&&S.wordbank.examples, e=x&&x.items&&x.items['r'+r];
+  return e?`<div class="exm"><div class="k">${kyTap(e.k)}</div><div class="u">${esc(e.u)}</div></div>`:'';}
 

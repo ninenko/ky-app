@@ -48,7 +48,10 @@ const app=$('#app');
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;
   setTimeout(()=>t.style.opacity=0,2200);}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function today(){return new Date().toISOString().slice(0,10);}
+/* v1.4.18: день — по местному времени устройства (раньше был UTC: в Бишкеке сутки менялись в 06:00). */
+function dayStr(shift=0){const d=new Date(); d.setDate(d.getDate()+shift);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today(){return dayStr(0);}
 function shortTr(w){ // основной перевод: часть до ';'
   let t=(w.translation||'').split(';')[0].trim();
   if(t.length>42){t=t.slice(0,42).replace(/[,\s]+\S*$/,'')+'…';}
@@ -183,14 +186,14 @@ async function loadMeta(){
     if(missed>0){
       if(missed<=st.freezes){st.freezes-=missed; st.burn=today(); st.burnN=missed; toast(`❄️ Заморозка спасла стрик (осталось ${st.freezes})`);}
       else {st.count=0; st.freezes=2;}
-      st.last=new Date(Date.now()-864e5).toISOString().slice(0,10);
+      st.last=dayStr(-1);
       await kvSet('streak',st);
     }
   }
 }
 async function registerActivity(){
   const st=S.streak; let newDay=false;
-  if(st.last!==today()){
+  if(!st.last||st.last<today()){
     st.count+=1; st.last=today(); newDay=true;
     if(st.count%7===0 && st.freezes<2) st.freezes=2;
     await kvSet('streak',st);
@@ -215,7 +218,7 @@ function srsOnResult(st,allCorrect){
     /* «пиявки»: слово с высокой долей ошибок (≥3 ошибок и >1/3 показов) держим
        в коротком цикле ≤16 дней, пока доля ошибок не разбавится успехами */
     if(st.lapses>=3&&st.lapses*3>st.seen) idx=Math.min(idx,3);
-    st.due=new Date(Date.now()+STEPS[idx]*864e5).toISOString().slice(0,10);}
+    st.due=dayStr(STEPS[idx]);}
   else { st.lapses+=1; st.step=Math.max(-1,st.step-2); st.due=today(); }
   return st;}
 function dueRanks(){

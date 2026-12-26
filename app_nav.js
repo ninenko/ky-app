@@ -255,6 +255,17 @@ function similarMeaning(a,b){
   const A=trTokens(a),B=trTokens(b);
   return A.some(x=>B.some(y=>x===y||(x.length>=5&&y.length>=5&&x.slice(0,4)===y.slice(0,4))));}
 
+/* v1.4.18: синонимы в «Напиши по-кыргызски». Если введено другое слово банка, у которого есть общее значение
+   с показанным переводом (жамгыр вместо жаан для «дождь»), ответ верный, но с пометкой «это синоним».
+   Значения сравниваются целиком (между запятыми/точками с запятой, без скобок), корни не угадываем. */
+function trSenses(t){return String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\([^)]*\)/g,'')
+  .split(/[,;]/).map(x=>x.trim()).filter(Boolean);}
+function synonymOf(w,typed){
+  const nk=s=>String(s).toLowerCase().replace(/ё/g,'е').trim().replace(/\s+/g,' '), t=nk(typed);
+  const need=trSenses(shortTr(w));
+  return S.wordbank.words.find(o=>o.freq_rank!==w.freq_rank&&nk(o.word)===t
+    &&trSenses(o.translation).some(x=>need.includes(x)))||null;}
+
 /* v1.4.15: для словосочетаний «Встретил в жизни» неверные варианты — другие словосочетания ТОГО ЖЕ урока
    (findsPeers в app_finds). Фильтр похожих переводов тут намеренно обходится: «добрый день» и «добрый вечер»
    не могут быть двумя верными, поэтому делят слово «добрый» безопасно. Не хватает соседей — добираем обычным подбором. */
@@ -519,7 +530,8 @@ function wordsScreen(){
     const nd=st.due?(st.due<=today()?'повтор сегодня':'повтор '+st.due.slice(5).split('-').reverse().join('.')):'';
     const cy=cycleInfo(st);
     d.innerHTML=(U.tab==='w'?esc(it.ru)+(it.topic?` · <span class="muted">${esc(it.topic)}</span>`:'')+'<br>':'')
-      +`<span class="muted">видел ${st.seen}× · ошибок ${st.lapses||0} · цикл ${cy.days} дн.${nd?' · '+nd:''}</span>`;
+      +`<span class="muted">видел ${st.seen}× · ошибок ${st.lapses||0} · цикл ${cy.days} дн.${nd?' · '+nd:''}</span>`
+      +(U.tab==='w'?exampleHTML(it.r):'');
     d.hidden=false;});
 }
 
