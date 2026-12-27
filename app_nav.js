@@ -132,6 +132,7 @@ function home(){
   if(due>0) html+=`<button class="btn blue" id="review" style="margin:8px 0">Повторение · ${due}</button>`;
   const known=Object.keys(S.srs).filter(k=>+k<PID0&&(S.srs[k].seen||0)>0).length;
   if(known>0) html+=`<button class="btn ghost" id="mywords" style="margin:8px 0">📖 Мои слова · ${known}</button>`;
+  if(UI.lvl===1)html+=vHomeHTML();
   html+=questHTML();
 
   if(UI.lvl===1&&typeof findsHomeHTML==='function')html+=findsHomeHTML();   // темы «Встретил в жизни» — над темами курса
@@ -233,6 +234,7 @@ function home(){
   $('#about').onclick=e=>{e.preventDefault();showAbout();};
   $('#gram').onclick=e=>{e.preventDefault();render(tipsScreen);};
   $('#remind').onclick=e=>{e.preventDefault();showRemind();};
+  const vf=$('#vforms'); if(vf)vf.onclick=()=>render(vScreen);
   const mw=$('#mywords'); if(mw)mw.onclick=()=>render(wordsScreen);
   if(typeof findsHomeBind==='function')findsHomeBind();
   document.querySelectorAll('.qclaim').forEach(b=>b.onclick=async()=>{
@@ -566,7 +568,7 @@ function wordsScreen(){
     const cy=cycleInfo(st);
     d.innerHTML=(U.tab==='w'?esc(it.ru)+(it.topic?` · <span class="muted">${esc(it.topic)}</span>`:'')+'<br>':'')
       +`<span class="muted">видел ${st.seen}× · ошибок ${st.lapses||0} · цикл ${cy.days} дн.${nd?' · '+nd:''}</span>`
-      +(U.tab==='w'?exampleHTML(it.r):'');
+      +(U.tab==='w'?verbNote(it.r)+exampleHTML(it.r):'');
     d.hidden=false;});
 }
 

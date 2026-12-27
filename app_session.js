@@ -91,7 +91,7 @@ async function finishSession(results,baseXP,sess,practice){
   const goalHit=S.doneToday===S.goal;
   app.innerHTML=`<div class="finish">
     <div style="height:14px"></div>${marmot(130,'cheer')}
-    <h1>${perfect?'Идеально! 🏆':(practice?'Повторение пройдено!':'Урок пройден!')}</h1>
+    <h1>${perfect?'Идеально! 🏆':(typeof practice==='string'?practice:practice?'Повторение пройдено!':'Урок пройден!')}</h1>
     ${newDay?`<p class="muted">🔥 Стрик продолжается: <b>${S.streak.count}</b> ${dayWord(S.streak.count)}!</p>`:''}
     ${goalHit?`<p class="muted">🎯 Цель дня выполнена!</p>`:''}
     <div class="fstats">
@@ -108,7 +108,7 @@ function dayWord(n){const m=n%10,h=n%100;
 
 /* ---------- Сессия ---------- */
 function runSession(tasks,onDone){
-  prefetchAudio([...new Set(tasks.flatMap(t=>t.ranks||(t.r?[t.r]:[])))]);
+  prefetchAudio([...new Set(tasks.flatMap(t=>t.ranks||(t.r?[t.r]:[])))].filter(r=>!isNaN(r)));   // у форм глаголов ключ не число и озвучки нет
   const queue=[...tasks];
   const errors={}, sess={ans:0,ok:0};
   /* Регистрируем КАЖДОЕ изучаемое слово/фразу в результатах (0 ошибок изначально),
@@ -192,6 +192,10 @@ function runSession(tasks,onDone){
     const t=queue[0];
     lastShown=t.ranks?null:t.r;
     const ex=$('#ex');
+
+    /* -- формы глаголов (app_verbs) -- */
+    if(/^v(rule|pick|rev|type)$/.test(t.type)){
+      drawVerb(t,ex,finishTask,()=>{done+=1;bump();queue.shift();next();}); return;}
 
     /* -- match -- */
     if(t.type==='match'){
@@ -346,6 +350,7 @@ function runSession(tasks,onDone){
         ${w.stem?`<div class="stem">основа: <b>${esc(w.stem)}</b> — к ней клеятся окончания</div>`:''}
         <div class="tr">${esc(w.translation)}</div>
         ${w.translation2?`<div class="also">также: ${esc(w.translation2)}</div>`:''}
+        ${verbNote(t.r)}
         ${exampleHTML(t.r)}
         ${typeof findNote==='function'?findNote(t.r):''}
         ${findTopic(t.r)?`<div><span class="topic-pill">${esc(findTopic(t.r))}</span></div>`:''}</div>

@@ -38,7 +38,7 @@ function srsAll(){return new Promise((res,rej)=>{
   c.onerror=()=>rej(c.error);});}
 
 /* ---------- Состояние ---------- */
-let S={user:null, wordbank:null, course:null, byRank:{}, topicByRank:{}, srs:{}, confus:{},
+let S={user:null, wordbank:null, course:null, byRank:{}, topicByRank:{}, srs:{}, vsrs:{}, confus:{},
   phrases:null, byPid:{}, pcourse:null, noAudio:{}, /* ранги без озвучки — им не даём «что ты услышал» */
   streak:{count:0,last:null,freezes:2}, xp:0, goal:1, doneToday:0, doneLessons:{}, settings:null};
 const PID0=20000; // id фраз начинаются с 20001 — не пересекаются с freq_rank слов
@@ -172,6 +172,7 @@ async function loadMeta(){
   S.settings=await kvGet('settings')||null;
   S.doneLessons=await kvGet('doneLessons')||{};
   S.confus=await kvGet('confus')||{};
+  S.vsrs=await kvGet('vsrs')||{};   // формы глаголов: клетка (лицо × вид) → SRS
   S.week=await kvGet('week')||null;
   S.mute=await kvGet('mute')||false;
   S.tipN=await kvGet('tipn')||0;

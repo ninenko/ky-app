@@ -70,7 +70,7 @@ function encProg(){
   for(const[k,v]of Object.entries(S.confus)){
     const o={};for(const[k2,c]of Object.entries(v))o['r'+k2]=c;conf['r'+k]=o;}
   return {updated:Date.now(),xp:S.xp,goal:S.goal,streak:S.streak,settings:S.settings||null,
-    doneToday:{d:today(),n:S.doneToday},doneLessons:S.doneLessons,srs,confus:conf,
+    doneToday:{d:today(),n:S.doneToday},doneLessons:S.doneLessons,srs,confus:conf,verbs:S.vsrs,
     lastPos:S.lastPos||null};
 }
 let syncBusy=false;
@@ -94,6 +94,10 @@ async function syncPull(){
         if(!l||JSON.stringify(l)!==JSON.stringify(v)){S.srs[k]=v; await kvSet(k,v,'srs'); ch=true;}
       }
     }
+    let vCh=false;
+    for(const[k,v]of Object.entries(R.verbs||{})){const l=S.vsrs[k];
+      if(!l||v.seen>l.seen||(v.seen===l.seen&&(v.due||'')>(l.due||''))){S.vsrs[k]=v; vCh=true;}}
+    if(vCh)await kvSet('vsrs',S.vsrs);
     if((R.xp||0)>S.xp){S.xp=R.xp; await kvSet('xp',S.xp); ch=true;}
     const rs=R.streak;
     if(rs&&rs.last&&(!S.streak.last||rs.last>S.streak.last||
@@ -142,6 +146,7 @@ async function syncPull(){
   if('serviceWorker'in navigator)
     navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
+/* build: v1.5.0 2026-12-27 — 🧩 формы глаголов: настоящее-будущее время, отрицание, вопрос (app_verbs.js, wordbank/verbs). */
 /* build: v1.4.19 2026-12-27 — в вариантах ответа и «Соедини пары» больше нет двух верных: синонимы отсеиваются (clash). */
 /* build: v1.4.18 2026-12-25 — синонимы в «Напиши» (верно + «это был синоним»); день по местному времени, а не UTC; примеры на карточке «Новое слово» (wordbank/examples). */
 /* build: v1.4.16 2026-11-28 — 🌍 «Жизнь: вопросы 2» (редкие падежные вопросы + предложения вынесены в отдельную тему); findsApplyReset(): разовый сброс прогресса слов по данным wordbank/finds_reset {id,ranks} (локальная IndexedDB + syncPush), чтобы слова можно было «убрать из учу» без деплоя в следующий раз. */
