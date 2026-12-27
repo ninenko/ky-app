@@ -21,7 +21,7 @@ function findNote(r){
 function findsPeers(r,field){
   const w0=S.byRank[r]; if(!w0||w0.type!=='collocation')return [];
   const all=findsItems(), it=all.find(x=>x.r===r); if(!it)return [];
-  return all.filter(x=>x.g===it.g&&x.l===it.l&&x.r!==r&&S.byRank[x.r]&&S.byRank[x.r].type==='collocation')
+  return all.filter(x=>x.g===it.g&&x.l===it.l&&x.r!==r&&S.byRank[x.r]&&S.byRank[x.r].type==='collocation'&&!clash(w0,S.byRank[x.r]))
     .map(x=>{const w=S.byRank[x.r]; return {v:field==='word'?w.word:shortTr(w),r:x.r};});
 }
 function findsGroups(){
